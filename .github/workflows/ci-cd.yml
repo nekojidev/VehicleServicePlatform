@@ -68,12 +68,13 @@ jobs:
           APP_DIR: ${{ secrets.EC2_APP_DIR }}
           RABBITMQ_DEFAULT_USER: ${{ secrets.RABBITMQ_DEFAULT_USER }}
           RABBITMQ_DEFAULT_PASS: ${{ secrets.RABBITMQ_DEFAULT_PASS }}
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
         with:
           host: ${{ secrets.EC2_HOST }}
           username: ${{ secrets.EC2_USER }}
           key: ${{ secrets.EC2_SSH_KEY }}
           port: ${{ secrets.EC2_SSH_PORT || 22 }}
-          envs: APP_DIR,RABBITMQ_DEFAULT_USER,RABBITMQ_DEFAULT_PASS
+          envs: APP_DIR,RABBITMQ_DEFAULT_USER,RABBITMQ_DEFAULT_PASS,JWT_SECRET
           script: |
             set -euo pipefail
 
@@ -93,6 +94,8 @@ jobs:
 
             USER_SERVICE_MONGO_URI=mongodb://mongodb:27017/vehicle_platform_users
             VEHICLE_SERVICE_MONGO_URI=mongodb://mongodb:27017/vehicle_platform_vehicles
+
+            JWT_SECRET=${JWT_SECRET}
             EOF
 
             docker compose -f docker-compose.prod.yml --env-file .env up -d --build

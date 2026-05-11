@@ -32,6 +32,7 @@ services:
       RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
       RABBITMQ_EXCHANGE: app.events
       USER_CREATED_ROUTING_KEY: user.created
+      JWT_SECRET: dev-secret-change-in-production
     ports:
       - "3001:3001"
 
@@ -49,6 +50,7 @@ services:
       RABBITMQ_EXCHANGE: app.events
       USER_CREATED_ROUTING_KEY: user.created
       VEHICLE_USER_CREATED_QUEUE: vehicle.user-created
+      JWT_SECRET: dev-secret-change-in-production
     ports:
       - "3002:3002"
 

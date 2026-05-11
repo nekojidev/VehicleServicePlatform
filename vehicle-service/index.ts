@@ -6,6 +6,7 @@ import { env } from "./config/env.ts";
 import { errorHandler, notFoundHandler } from "./middleware/error.middleware.ts";
 import { rabbitConsumer } from "./rabbit/consumer.ts";
 import { vehicleRouter } from "./routes/vehicle.routes.ts";
+import { requireAuth } from "./middleware/auth.middleware.ts";
 
 dotenv.config();
 
@@ -18,6 +19,7 @@ app.get("/health", (_req, res) => {
   res.status(200).json({ status: "ok", service: "vehicle-service" });
 });
 
+app.use(requireAuth);
 app.use(vehicleRouter);
 app.use(notFoundHandler);
 app.use(errorHandler);

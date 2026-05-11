@@ -1,9 +1,12 @@
 import type { ApiError } from "../types/domain";
 
 export const fetchJson = async <T>(input: RequestInfo | URL, init?: RequestInit): Promise<T> => {
+  const token = localStorage.getItem("token");
+
   const response = await fetch(input, {
     headers: {
       "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(init?.headers ?? {}),
     },
     ...init,

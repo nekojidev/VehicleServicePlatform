@@ -16,4 +16,5 @@ export const env = {
   rabbitMqUrl: requireEnv("RABBITMQ_URL", "amqp://guest:guest@localhost:5672"),
   rabbitMqExchange: requireEnv("RABBITMQ_EXCHANGE", "app.events"),
   userCreatedRoutingKey: requireEnv("USER_CREATED_ROUTING_KEY", "user.created"),
+  jwtSecret: process.env.JWT_SECRET ?? "dev-secret-change-in-production",
 };

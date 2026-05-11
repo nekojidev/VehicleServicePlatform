@@ -5,13 +5,9 @@ const baseUrl = import.meta.env.VITE_VEHICLE_SERVICE_URL ?? "/api";
 
 export const getVehicles = (filters?: { user_id?: string }) => {
   const query = new URLSearchParams();
-  if (filters?.user_id) {
-    query.set("user_id", filters.user_id);
-  }
-
-  const queryString = query.toString();
-  const url = queryString ? `${baseUrl}/vehicles?${queryString}` : `${baseUrl}/vehicles`;
-  return fetchJson<Vehicle[]>(url);
+  if (filters?.user_id) query.set("user_id", filters.user_id);
+  const qs = query.toString();
+  return fetchJson<Vehicle[]>(qs ? `${baseUrl}/vehicles?${qs}` : `${baseUrl}/vehicles`);
 };
 
 export const getVehicle = (id: string) => fetchJson<Vehicle>(`${baseUrl}/vehicles/${id}`);

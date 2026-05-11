@@ -45,6 +45,7 @@ services:
       RABBITMQ_URL: ${RABBITMQ_URL}
       RABBITMQ_EXCHANGE: ${RABBITMQ_EXCHANGE:-app.events}
       USER_CREATED_ROUTING_KEY: ${USER_CREATED_ROUTING_KEY:-user.created}
+      JWT_SECRET: ${JWT_SECRET}
     healthcheck:
       test: ["CMD", "bun", "-e", "const r = await fetch('http://localhost:3001/health'); process.exit(r.ok ? 0 : 1);"]
       interval: 10s
@@ -70,6 +71,7 @@ services:
       RABBITMQ_EXCHANGE: ${RABBITMQ_EXCHANGE:-app.events}
       USER_CREATED_ROUTING_KEY: ${USER_CREATED_ROUTING_KEY:-user.created}
       VEHICLE_USER_CREATED_QUEUE: ${VEHICLE_USER_CREATED_QUEUE:-vehicle.user-created}
+      JWT_SECRET: ${JWT_SECRET}
     healthcheck:
       test: ["CMD", "bun", "-e", "const r = await fetch('http://localhost:3002/health'); process.exit(r.ok ? 0 : 1);"]
       interval: 10s
