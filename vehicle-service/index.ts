@@ -1,23 +1,34 @@
 import express from "express";
 import dotenv from "dotenv";
 import cors from "cors";
+import { connectDb } from "./config/db.ts";
+import { env } from "./config/env.ts";
+import { errorHandler, notFoundHandler } from "./middleware/error.middleware.ts";
+import { rabbitConsumer } from "./rabbit/consumer.ts";
+import { vehicleRouter } from "./routes/vehicle.routes.ts";
 
 dotenv.config();
 
 const app = express();
-const PORT = process.env.PORT || 3002;
 
 app.use(cors());
 app.use(express.json());
 
-app.get("/", (req, res) => {
-  res.send("Vehicle Service is running");
+app.get("/health", (_req, res) => {
+  res.status(200).json({ status: "ok", service: "vehicle-service" });
 });
+
+app.use(vehicleRouter);
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 const start = async () => {
   try {
-    app.listen(PORT, () => {
-      console.log(`Vehicle Service listening on port ${PORT}`);
+    await connectDb();
+    await rabbitConsumer.connectAndConsume();
+
+    app.listen(env.port, () => {
+      console.log(`Vehicle Service listening on port ${env.port}`);
     });
   } catch (error) {
     console.error("Error starting server:", error);

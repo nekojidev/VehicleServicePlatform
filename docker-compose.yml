@@ -1,4 +1,4 @@
-version: '3.8'
+version: "3.8"
 
 services:
   mongodb:
@@ -18,6 +18,52 @@ services:
     environment:
       RABBITMQ_DEFAULT_USER: guest
       RABBITMQ_DEFAULT_PASS: guest
+
+  user-service:
+    build:
+      context: ./user-service
+    container_name: user-service
+    depends_on:
+      - mongodb
+      - rabbitmq
+    environment:
+      PORT: 3001
+      MONGO_URI: mongodb://mongodb:27017/vehicle_platform_users
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
+      RABBITMQ_EXCHANGE: app.events
+      USER_CREATED_ROUTING_KEY: user.created
+    ports:
+      - "3001:3001"
+
+  vehicle-service:
+    build:
+      context: ./vehicle-service
+    container_name: vehicle-service
+    depends_on:
+      - mongodb
+      - rabbitmq
+    environment:
+      PORT: 3002
+      MONGO_URI: mongodb://mongodb:27017/vehicle_platform_vehicles
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
+      RABBITMQ_EXCHANGE: app.events
+      USER_CREATED_ROUTING_KEY: user.created
+      VEHICLE_USER_CREATED_QUEUE: vehicle.user-created
+    ports:
+      - "3002:3002"
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: frontend
+    depends_on:
+      - user-service
+      - vehicle-service
+    environment:
+      VITE_USER_SERVICE_URL: http://localhost:3001
+      VITE_VEHICLE_SERVICE_URL: http://localhost:3002
+    ports:
+      - "3000:3000"
 
 volumes:
   mongodb_data:

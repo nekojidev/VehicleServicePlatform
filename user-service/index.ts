@@ -1,23 +1,34 @@
 import express from "express";
 import dotenv from "dotenv";
 import cors from "cors";
+import { connectDb } from "./config/db.ts";
+import { env } from "./config/env.ts";
+import { errorHandler, notFoundHandler } from "./middleware/error.middleware.ts";
+import { rabbitPublisher } from "./rabbit/publisher.ts";
+import { userRouter } from "./routes/user.routes.ts";
 
 dotenv.config();
 
 const app = express();
-const PORT = process.env.PORT || 3001;
 
 app.use(cors());
 app.use(express.json());
 
-app.get("/", (req, res) => {
-  res.send("User Service is running");
+app.get("/health", (_req, res) => {
+  res.status(200).json({ status: "ok", service: "user-service" });
 });
+
+app.use(userRouter);
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 const start = async () => {
   try {
-    app.listen(PORT, () => {
-      console.log(`User Service listening on port ${PORT}`);
+    await connectDb();
+    await rabbitPublisher.connect();
+
+    app.listen(env.port, () => {
+      console.log(`User Service listening on port ${env.port}`);
     });
   } catch (error) {
     console.error("Error starting server:", error);
