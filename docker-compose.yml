@@ -55,6 +55,7 @@ services:
   frontend:
     build:
       context: ./frontend
+      target: dev
     container_name: frontend
     depends_on:
       - user-service

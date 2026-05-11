@@ -1,7 +1,7 @@
 import type { User } from "../types/domain";
 import { fetchJson } from "./http";
 
-const baseUrl = import.meta.env.VITE_USER_SERVICE_URL ?? "http://localhost:3001";
+const baseUrl = import.meta.env.VITE_USER_SERVICE_URL ?? "/api";
 
 export const getUsers = () => fetchJson<User[]>(`${baseUrl}/users`);
 

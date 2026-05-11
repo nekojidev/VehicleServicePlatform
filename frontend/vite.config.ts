@@ -10,5 +10,17 @@ export default defineConfig({
   ],
   server: {
     port: 3000,
+    proxy: {
+      '/api/users': {
+        target: 'http://localhost:3001',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api\/users/, '/users'),
+      },
+      '/api/vehicles': {
+        target: 'http://localhost:3002',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api\/vehicles/, '/vehicles'),
+      },
+    },
   },
 })

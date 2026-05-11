@@ -1,7 +1,7 @@
 import type { Vehicle } from "../types/domain";
 import { fetchJson } from "./http";
 
-const baseUrl = import.meta.env.VITE_VEHICLE_SERVICE_URL ?? "http://localhost:3002";
+const baseUrl = import.meta.env.VITE_VEHICLE_SERVICE_URL ?? "/api";
 
 export const getVehicles = (filters?: { user_id?: string }) => {
   const query = new URLSearchParams();
