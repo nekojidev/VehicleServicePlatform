@@ -1,5 +1,5 @@
 import { Router, type Request, type Response } from "express";
-import bcrypt from "bcryptjs";
+import { hash, compare } from "bcryptjs";
 import { AdminModel } from "../models/admin.model.ts";
 import { signToken } from "../config/jwt.ts";
 import { HttpError } from "../types/http-error.ts";
@@ -14,7 +14,7 @@ authRouter.post("/auth/register", async (req: Request, res: Response) => {
   const exists = await AdminModel.findOne({ username });
   if (exists) throw new HttpError(409, "Username already taken");
 
-  const passwordHash = await bcrypt.hash(password, 10);
+  const passwordHash = await hash(password, 10);
   const admin = await AdminModel.create({ username, passwordHash });
   const token = signToken({ sub: admin._id.toString(), username });
   res.status(201).json({ token, username });
@@ -27,7 +27,7 @@ authRouter.post("/auth/login", async (req: Request, res: Response) => {
   const admin = await AdminModel.findOne({ username });
   if (!admin) throw new HttpError(401, "Invalid credentials");
 
-  const valid = await bcrypt.compare(password, admin.passwordHash);
+  const valid = await compare(password, admin.passwordHash);
   if (!valid) throw new HttpError(401, "Invalid credentials");
 
   const token = signToken({ sub: admin._id.toString(), username });
