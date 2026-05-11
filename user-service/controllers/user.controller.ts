@@ -8,6 +8,13 @@ import {
 } from "../services/user.service.ts";
 import { HttpError } from "../types/http-error.ts";
 
+const getRouteParam = (value: string | string[] | undefined, name: string): string => {
+  if (typeof value !== "string") {
+    throw new HttpError(400, `Invalid ${name}`);
+  }
+  return value;
+};
+
 const validateCreatePayload = (body: unknown): { name: string; email: string } => {
   if (!body || typeof body !== "object") {
     throw new HttpError(400, "Request body must be an object");
@@ -66,17 +73,17 @@ export const getUsersHandler = async (_req: Request, res: Response) => {
 };
 
 export const getUserByIdHandler = async (req: Request, res: Response) => {
-  const user = await getUserById(req.params.id);
+  const user = await getUserById(getRouteParam(req.params.id, "user id"));
   res.status(200).json(user);
 };
 
 export const updateUserHandler = async (req: Request, res: Response) => {
   const payload = validateUpdatePayload(req.body);
-  const user = await updateUser(req.params.id, payload);
+  const user = await updateUser(getRouteParam(req.params.id, "user id"), payload);
   res.status(200).json(user);
 };
 
 export const deleteUserHandler = async (req: Request, res: Response) => {
-  await deleteUser(req.params.id);
+  await deleteUser(getRouteParam(req.params.id, "user id"));
   res.status(204).send();
 };

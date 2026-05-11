@@ -8,6 +8,13 @@ import {
 } from "../services/vehicle.service.ts";
 import { HttpError } from "../types/http-error.ts";
 
+const getRouteParam = (value: string | string[] | undefined, name: string): string => {
+  if (typeof value !== "string") {
+    throw new HttpError(400, `Invalid ${name}`);
+  }
+  return value;
+};
+
 const validateCreatePayload = (
   body: unknown,
 ): { make: string; model: string; year: number | null; user_id: string } => {
@@ -102,17 +109,17 @@ export const getVehiclesHandler = async (req: Request, res: Response) => {
 };
 
 export const getVehicleByIdHandler = async (req: Request, res: Response) => {
-  const vehicle = await getVehicleById(req.params.id);
+  const vehicle = await getVehicleById(getRouteParam(req.params.id, "vehicle id"));
   res.status(200).json(vehicle);
 };
 
 export const updateVehicleHandler = async (req: Request, res: Response) => {
   const payload = validateUpdatePayload(req.body);
-  const vehicle = await updateVehicle(req.params.id, payload);
+  const vehicle = await updateVehicle(getRouteParam(req.params.id, "vehicle id"), payload);
   res.status(200).json(vehicle);
 };
 
 export const deleteVehicleHandler = async (req: Request, res: Response) => {
-  await deleteVehicle(req.params.id);
+  await deleteVehicle(getRouteParam(req.params.id, "vehicle id"));
   res.status(204).send();
 };

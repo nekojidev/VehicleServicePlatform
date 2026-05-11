@@ -1,4 +1,4 @@
-import amqp, { type Channel, type Connection, type ConsumeMessage } from "amqplib";
+import amqp, { type Channel, type ChannelModel, type ConsumeMessage } from "amqplib";
 import { env } from "../config/env.ts";
 import { createEmptyVehicleForUser } from "../services/vehicle.service.ts";
 
@@ -11,24 +11,26 @@ type UserCreatedEvent = {
 };
 
 class RabbitConsumer {
-  private connection: Connection | null = null;
+  private connection: ChannelModel | null = null;
   private channel: Channel | null = null;
 
   async connectAndConsume(): Promise<void> {
-    this.connection = await amqp.connect(env.rabbitMqUrl);
-    this.channel = await this.connection.createChannel();
-    await this.channel.assertExchange(env.rabbitMqExchange, "topic", { durable: true });
-    await this.channel.assertQueue(env.userCreatedQueue, { durable: true });
-    await this.channel.bindQueue(
+    const connection = await amqp.connect(env.rabbitMqUrl);
+    const channel = await connection.createChannel();
+    await channel.assertExchange(env.rabbitMqExchange, "topic", { durable: true });
+    await channel.assertQueue(env.userCreatedQueue, { durable: true });
+    await channel.bindQueue(
       env.userCreatedQueue,
       env.rabbitMqExchange,
       env.userCreatedRoutingKey,
     );
 
-    await this.channel.consume(env.userCreatedQueue, (msg) => this.consumeMessage(msg), {
+    await channel.consume(env.userCreatedQueue, (msg) => this.consumeMessage(msg), {
       noAck: false,
     });
 
+    this.connection = connection;
+    this.channel = channel;
     console.log("Vehicle Service started consuming USER_CREATED events");
   }
 

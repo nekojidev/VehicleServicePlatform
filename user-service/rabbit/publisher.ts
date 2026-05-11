@@ -1,4 +1,4 @@
-import amqp, { type Channel, type Connection } from "amqplib";
+import amqp, { type Channel, type ChannelModel } from "amqplib";
 import { env } from "../config/env.ts";
 
 export type UserCreatedEvent = {
@@ -14,13 +14,16 @@ export type UserCreatedEvent = {
 };
 
 class RabbitPublisher {
-  private connection: Connection | null = null;
+  private connection: ChannelModel | null = null;
   private channel: Channel | null = null;
 
   async connect(): Promise<void> {
-    this.connection = await amqp.connect(env.rabbitMqUrl);
-    this.channel = await this.connection.createChannel();
-    await this.channel.assertExchange(env.rabbitMqExchange, "topic", { durable: true });
+    const connection = await amqp.connect(env.rabbitMqUrl);
+    const channel = await connection.createChannel();
+    await channel.assertExchange(env.rabbitMqExchange, "topic", { durable: true });
+
+    this.connection = connection;
+    this.channel = channel;
     console.log("User Service connected to RabbitMQ");
   }
 
